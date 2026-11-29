@@ -47,10 +47,10 @@ export function App(props: AppProps) {
   }
   const demoIds = props.mode === "mock" ? props.demoIds : undefined;
   return (
-    <main>
+    <main className="workspace-page">
       <header className="site-header">
         <div>
-          <p className="brand">AgentGate</p>
+          <a className="home-brand workspace-brand" href="/">AgentGate</a>
           <p className="version">Contract {CONTRACT_VERSION}</p>
         </div>
         <nav aria-label="Workspaces">

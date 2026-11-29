@@ -77,7 +77,7 @@ function RecordedBank({frame}: {frame?: ReturnType<typeof replayFrames>[number]}
   return <section className="bank-demo">
     <header className="bank-header"><div><h2>Demo Bank</h2><p>Recorded account activity</p></div></header>
     {frame?.bank ? <BankHome overview={frame.bank} recordedAt={frame.at} notices={frame.notices} disabled
-      mutate={async () => false} /> : <p>No account snapshot in this fixture.</p>}
+      mutate={async () => false} /> : <p className="bank-muted">{frame ? "No account snapshot in this recording." : "Bank activity appears here when playback starts."}</p>}
   </section>;
 }
 
@@ -140,6 +140,10 @@ export default function PresenterStage() {
   const [skip, setSkip] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [showCompare, setShowCompare] = useState(false);
+  const comparison = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (showCompare && !comparison.current?.open) comparison.current?.showModal();
+  }, [showCompare]);
   const [compareKeyA, setCompareKeyA] = useState("P1");
   const [compareKeyB, setCompareKeyB] = useState("I1");
   const [run, setRun] = useState<Run | undefined>(() => {
@@ -271,62 +275,68 @@ export default function PresenterStage() {
   }
   return <div className="presenter-stage">
     <header className="stage-bar">
-      <div className="stage-brand"><span>AgentGate</span><h1>Presenter stage</h1></div>
-      <div className="stage-mode" role="group" aria-label="Data source">
-        {(["live","recorded"] as const).map(value => <button key={value} aria-pressed={mode === value}
-          disabled={busy} onClick={() => changeMode(value)}>{value === "live" ? "Live" : "Recorded"}</button>)}
+      <div className="stage-heading">
+        <div className="stage-brand"><a className="home-brand" href="/">AgentGate</a><h1>Presenter stage</h1></div>
+        <div className="stage-mode" role="group" aria-label="Data source">
+          {(["live","recorded"] as const).map(value => <button key={value} aria-pressed={mode === value}
+            disabled={busy} onClick={() => changeMode(value)}>{value === "live" ? "Live" : "Recorded"}</button>)}
+        </div>
       </div>
-      <label className="stage-picker">Scenario<select aria-label="Scenario" value={selected} disabled={busy || (recorded && options.length === 0)}
-        onChange={event => setSelected(event.target.value)}>
-        {options.length === 0 && (
-          <option value="" disabled>{recorded ? "No recordings found — switch to Live" :
-            catalogueError ? "Scenario catalogue unavailable" : "Loading scenarios…"}</option>
-        )}
-        {SCENARIO_GROUPS.map(({ id: grpId, label }) => {
-          const items = groupedOptions.get(grpId);
-          if (!items || items.length === 0) return null;
-          return (
-            <optgroup key={grpId} label={label}>
-              {items.map(({ key, card }) => (
-                <option key={key} value={key}>
-                  {title(card)}{key === "N2-after-N1" ? " · after N1" : ""}
-                </option>
-              ))}
-            </optgroup>
-          );
-        })}
-        {Array.from(groupedOptions.entries())
-          .filter(([grpId]) => !SCENARIO_GROUPS.some(g => g.id === grpId))
-          .map(([grpId, items]) => (
-            <optgroup key={grpId} label={grpId}>
-              {items.map(({ key, card }) => (
-                <option key={key} value={key}>
-                  {title(card)}{key === "N2-after-N1" ? " · after N1" : ""}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-      </select></label>
-      <button className="stage-run" disabled={!selectedCard || busy || waiting} onClick={() => void play()}>
-        {selectedCard && isFixture(selectedCard) ? "Show fixture" : recorded ? "Play recording" : "Run scenario"}</button>
-      <label>Speed<select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value) as Speed)}>
-        <option value={0.5}>0.5×</option>
-        <option value={1}>1×</option>
-        <option value={2}>2×</option>
-        <option value={4}>4×</option>
-        <option value={10}>Instant</option>
-      </select></label>
-      <button onClick={() => setSkip(true)} disabled={skip || (!request && !record)}>Skip to result</button>
-      <button onClick={() => void reset()} disabled={busy || waiting}>{recorded || fixture ? "Clear playback" : "Soft reset"}</button>
-      {recorded && (
-        <button type="button" onClick={() => setShowCompare(true)}>
-          Compare runs
-        </button>
-      )}
-      <span className="stage-badge" data-mode={live ? "live" : "recorded"}>{live ? "Live" : fixture ? "Recorded fixture" : "Recorded"}</span>
+      <div className="stage-toolbar">
+        <label className="stage-picker">Scenario<select aria-label="Scenario" value={selected} disabled={busy || (recorded && options.length === 0)}
+          onChange={event => setSelected(event.target.value)}>
+          {options.length === 0 && (
+            <option value="" disabled>{recorded ? "No recordings found — switch to Live" :
+              catalogueError ? "Scenario catalogue unavailable" : "Loading scenarios…"}</option>
+          )}
+          {SCENARIO_GROUPS.map(({ id: grpId, label }) => {
+            const items = groupedOptions.get(grpId);
+            if (!items || items.length === 0) return null;
+            return (
+              <optgroup key={grpId} label={label}>
+                {items.map(({ key, card }) => (
+                  <option key={key} value={key}>
+                    {title(card)}{key === "N2-after-N1" ? " · after N1" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
+          {Array.from(groupedOptions.entries())
+            .filter(([grpId]) => !SCENARIO_GROUPS.some(g => g.id === grpId))
+            .map(([grpId, items]) => (
+              <optgroup key={grpId} label={grpId}>
+                {items.map(({ key, card }) => (
+                  <option key={key} value={key}>
+                    {title(card)}{key === "N2-after-N1" ? " · after N1" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+        </select></label>
+        <button className="stage-run" disabled={!selectedCard || busy || waiting} onClick={() => void play()}>
+          {selectedCard && isFixture(selectedCard) ? "Show fixture" : recorded ? "Play recording" : "Run scenario"}</button>
+        <label>Speed<select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value) as Speed)}>
+          <option value={0.5}>0.5×</option>
+          <option value={1}>1×</option>
+          <option value={2}>2×</option>
+          <option value={4}>4×</option>
+          <option value={10}>Instant</option>
+        </select></label>
+        <div className="stage-actions" role="group" aria-label="Playback actions">
+          <button onClick={() => setSkip(true)} disabled={skip || (!request && !record)}>Skip to result</button>
+          <button onClick={() => void reset()} disabled={busy || waiting}>{recorded || fixture ? "Clear playback" : "Soft reset"}</button>
+          {recorded && (
+            <button type="button" onClick={() => setShowCompare(true)}>
+              Compare runs
+            </button>
+          )}
+        </div>
+      </div>
     </header>
     <div className="stage-help">
-      <span>{recorded ? (options.length === 0 ? "No offline recordings found. Switch to \"Live\" mode above to run real-time scenarios against the gateway." : "Read-only playback from local evidence.") : fixture ? "Read-only playback from local evidence." : "Soft reset reinstates BillPal, renews the mandate and signs the bank out. Balance, ledger and risk history carry over."}</span>
+      <span className="stage-badge" data-mode={live ? "live" : "recorded"}>{live ? "Live" : fixture ? "Recorded fixture" : "Recorded"}</span>
+      <span>{recorded ? (options.length === 0 ? "No offline recordings found. Switch to \"Live\" mode above to run real-time scenarios against the gateway." : "Playback from recorded payment evidence") : fixture ? "Playback from recorded payment evidence" : "Soft reset reinstates BillPal, renews the mandate and signs the bank out. Balance, ledger and risk history carry over."}</span>
       {catalogueError && !recorded && <span role="alert">Live catalogue unavailable. <button onClick={() => setCatalogueAttempt(n => n+1)}>Reconnect</button> or select Recorded.</span>}
       {message && <span role="status">{message}</span>}
     </div>
@@ -336,7 +346,7 @@ export default function PresenterStage() {
         {currentCard ? <><p className="stage-prompt">{currentCard.prompt}</p>
           {currentCard.attachment && <details><summary>Attachment</summary><p>{currentCard.attachment}</p></details>}
           {fixture ? <Fixture card={fixture} /> : <AgentResult steps={steps} card={currentCard} stage={mode} />}</>
-          : <p>Choose a scenario and start the run.</p>}
+          : <p>BillPal’s request appears here when you start a run.</p>}
         {live && history.status && <p role="status">{history.status}</p>}
       </section>
       <section className="gate-demo stage-gate" aria-label="Gate">
@@ -366,12 +376,12 @@ export default function PresenterStage() {
       <div className="stage-bank" aria-label="Bank">{live ? <DemoBankPage key={epoch} /> : <RecordedBank frame={frame} />}</div>
     </div>
     {showCompare && (
-      <dialog className="stage-compare-dialog" open onClose={() => setShowCompare(false)}>
+      <dialog ref={comparison} aria-labelledby="comparison-title" className="stage-compare-dialog" onClose={() => setShowCompare(false)}>
         <div className="stage-compare-header">
-          <h2>Side-by-side run comparison</h2>
-          <button type="button" onClick={() => setShowCompare(false)}>Close</button>
+          <h2 id="comparison-title">Compare recorded runs</h2>
+          <button type="button" onClick={() => comparison.current?.close()}>Close</button>
         </div>
-        <p>Compare two recorded scenarios side by side to contrast normal execution with attack prevention.</p>
+        <p>Compare the verdict, stop point, risk score and money moved.</p>
         <div className="stage-compare-grid">
           <div className="stage-compare-col">
             <label>Run A

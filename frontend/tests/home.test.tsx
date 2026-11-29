@@ -10,7 +10,7 @@ describe("HomePage", () => {
     window.history.replaceState(null, "", "/");
     render(<App mode="mock" api={createShellApi(createMockTransport())} demoIds={demoIds} />);
 
-    expect(screen.getByRole("heading", { name: "See how an AI payment gets approved." })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "From AI request to bank ledger" })).toBeVisible();
     expect(screen.getByRole("tab", { name: "Presenter Stage" })).toHaveAttribute("aria-selected", "true");
     for (const [name, route, preview] of [
       ["Presenter Stage", "/demo", "Payment journey"],

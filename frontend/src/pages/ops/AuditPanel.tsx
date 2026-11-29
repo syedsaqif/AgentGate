@@ -97,6 +97,7 @@ export function AuditPanel({ api, token, endSession }: AuditProps) {
                         ) : "—"}</td>
                         <td>
                           {requestId && <button type="button" className="secondary"
+                            aria-current={selected === requestId ? true : undefined}
                             aria-label={`View evidence for ${requestId} from sequence ${entry.seq ?? "unavailable"}`}
                             onClick={() => openEvidence(requestId)}>View evidence</button>}
                           <details><summary>Redacted record</summary><pre>{JSON.stringify(entry, null, 2)}</pre></details>

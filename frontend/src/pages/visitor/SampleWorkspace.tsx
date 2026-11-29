@@ -39,14 +39,14 @@ export function SampleWorkspace({ path }: { path: string }) {
   const payee = scenario === "breaker" ? "Unlisted merchant" : "Electricity Board";
   return <section className="sample-wrap"><nav className="sample-nav" aria-label="Sample demos">
     {demoPaths.map((url, i) => <a key={url} href={url} aria-current={i === index ? "page" : undefined}>{demoNames[i]}</a>)}
-  </nav><div className="sample-layout"><div><p className="visitor-eyebrow">Recorded demo</p><h1>{demoNames[index]}</h1>
+  </nav><div className="sample-layout"><div><h1>{demoNames[index]}</h1>
       <p>{["Replay a payment and follow BillPal through the gate.", "Adjust a sample spending limit and see how it affects a bill.",
         "Send a sample bill to BillPal and see the recorded response.", "Inspect the checks behind a recorded payment decision."][index]}</p>
       <label>Sample scenario<select value={scenario} onChange={e => select(e.target.value)}>
         {scenarios.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
     </div><article className="sample-card">{error ? <p role="alert">{error} <button onClick={() => retry(attempt + 1)}>Retry</button></p>
     : !sample ? <p role="status">Loading sample…</p> : <>
-      <div className="ticket-top"><span>{payee}</span><span>BillPal</span></div><h2>{money(sample.amount)}</h2>
+      <div className="ticket-top"><span>{payee}</span><span>Recorded demo · BillPal</span></div><h2>{money(sample.amount)}</h2>
       {index === 1 ? <><label>Per-payment limit <output>{money(limit)}</output>
         <input type="range" min="500" max="50000" step="250" value={limit} onChange={e => setLimit(Number(e.target.value))} /></label>
         <p role="status">{sample.amount > limit ? "This bill exceeds your sample limit." : "This bill fits within your sample limit."}</p></>

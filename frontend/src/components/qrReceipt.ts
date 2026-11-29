@@ -1,4 +1,3 @@
-import { toDataURL } from "qrcode";
 import { ApiError } from "../api/errors";
 import { isReceipt } from "../api/approvalWire";
 import { isRecord } from "../api/shellWire";
@@ -18,7 +17,8 @@ export const coverageText = (seq: number | null) => seq === null
   ? "External witness checkpoint unavailable for this export"
   : "External witness checkpoint included through sequence " + seq;
 
-export function makeQrDataUrl(url: string, width: number) {
+export async function makeQrDataUrl(url: string, width: number) {
+  const { toDataURL } = await import("qrcode");
   return toDataURL(url, { errorCorrectionLevel: "M", width, margin: 4 });
 }
 

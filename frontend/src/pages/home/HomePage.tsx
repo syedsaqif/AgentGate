@@ -6,28 +6,31 @@ import "./walkthrough.css";
 import { MandateScale, PaymentPath, Walkthrough } from "./Walkthrough";
 
 const destinations = [
-  { name: "Presenter Stage", route: "/demo", title: "See how an AI payment gets approved.", description: "Follow a bill from BillPal’s first request through ten policy checks to its entry in the bank ledger.", preview: "Payment journey" },
-  { name: "Demo Bank", route: "/demo/bank", title: "Set BillPal’s spending limits.", description: "Choose who BillPal can pay, set a limit for each payment, and decide when you need to confirm.", preview: "Agent mandate" },
-  { name: "Payment Assistant", route: "/demo/agent", title: "Ask BillPal to pay a bill.", description: "Start with a payment request in your own words and follow the details BillPal sends to the gate.", preview: "BillPal conversation" },
-  { name: "Payment Gate", route: "/demo/gate", title: "Follow each payment check.", description: "Trace a request through identity, mandate, and risk checks to see how AgentGate reaches a decision.", preview: "Evaluation stages" },
+  { name: "Presenter Stage", route: "/demo", title: "From AI request to bank ledger", description: "Follow BillPal’s ₹1,850 electricity payment through identity, spending limits and risk checks.", preview: "Payment journey" },
+  { name: "Demo Bank", route: "/demo/bank", title: "Set the terms for BillPal", description: "Choose the payee, set a per-payment limit and decide when to require approval.", preview: "Agent mandate" },
+  { name: "Payment Assistant", route: "/demo/agent", title: "Give BillPal a bill to pay", description: "See how BillPal turns a request in your own words into a payment for AgentGate to check.", preview: "BillPal conversation" },
+  { name: "Payment Gate", route: "/demo/gate", title: "Inspect the payment decision", description: "See which checks passed, where a request stopped and why AgentGate reached its decision.", preview: "Evaluation stages" },
 ] as const;
 
 type Destination = (typeof destinations)[number];
 
 function Preview({ destination, playing, toggle, cycle }: { destination: Destination; playing: boolean; toggle: () => void; cycle: number }) {
   return <>
-    <div className="home-preview-heading"><h2>{destination.preview}</h2><div className="preview-controls"><span>Example</span>
-      <button type="button" aria-label={playing ? "Pause preview animation" : "Play preview animation"}
-        title={playing ? "Pause preview animation" : "Play preview animation"} onClick={toggle}>
+    <div className="home-preview-heading"><h2>{destination.preview}</h2>
+      <button className="preview-controls" type="button" aria-label={playing ? "Sample data: pause animation" : "Sample data: play animation"}
+        onClick={toggle}>
+        <span>Sample data</span>
         <svg viewBox="0 0 16 16" aria-hidden="true">{playing
-          ? <path d="M4 3h3v10H4zm5 0h3v10H9z" /> : <path d="M4 2l9 6-9 6z" />}</svg>
-      </button></div></div>
+          ? <path d="M5.5 3.5v9m5-9v9" /> : <path d="m5 3.5 7 4.5-7 4.5z" />}</svg>
+      </button></div>
     <div className="preview-sequence" key={cycle}>
     {destination.route === "/demo" && <>
-      <div className="home-amount">₹1,850<span>.00</span></div>
-      <p className="home-payee">Electricity Board</p>
-      <PaymentPath />
-      <div className="home-ledger"><span>Bank ledger entry</span><strong>&#8377;1,850.00</strong></div>
+      <div className="home-request">
+        <div><p className="home-payee">Payment request</p><strong>Electricity Board</strong></div>
+        <div className="home-amount">₹1,850<span>.00</span></div>
+      </div>
+      <PaymentPath dimensional />
+      <div className="home-ledger"><span>Bank ledger entry</span><strong>Executed</strong></div>
     </>}
     {destination.route === "/demo/bank" && <>
       <div className="home-amount">₹5,000</div><p className="home-payee">Per-payment limit</p>
@@ -50,8 +53,7 @@ function Preview({ destination, playing, toggle, cycle }: { destination: Destina
 }
 
 export function HomePage() {
-  const [selection, setSelected] = useState<number | null>(null);
-  const selected = selection ?? 0;
+  const [selected, setSelected] = useState(0);
   const preview = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -67,14 +69,20 @@ export function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (!playing || !inView) return;
+    if (!inView || !playing) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setCycle(value => value + 1);
-    }, 6500);
+    }, 4500);
     return () => window.clearInterval(timer);
-  }, [playing, inView, selected]);
+  }, [inView, playing, selected]);
+
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const active = destinations[selected];
+
+  function choose(index: number) {
+    setSelected(index);
+    setCycle(value => value + 1);
+  }
 
   function selectByKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const count = destinations.length;
@@ -82,7 +90,7 @@ export function HomePage() {
     if (!Object.hasOwn(next, event.key)) return;
     event.preventDefault();
     const target = next[event.key as keyof typeof next];
-    setSelected(target);
+    choose(target);
     buttons.current[target]?.focus();
   }
 
@@ -90,17 +98,16 @@ export function HomePage() {
     <div className="home-wrap">
       <header className="home-header">
         <span className="home-brand">AgentGate</span>
-        <div role="tablist" aria-label="Destinations" className="home-switch"
-          style={{ "--index": selected, "--column": selected % 2, "--row": Math.floor(selected / 2) } as CSSProperties}>
-          <span className="home-pill" aria-hidden="true" />
+        <AccountLinks next={active.route} />
+      </header>
+      <div role="tablist" aria-label="Destinations" className="home-switch"
+        style={{ "--tab-index": selected, "--tab-column": selected % 2, "--tab-row": Math.floor(selected / 2) } as CSSProperties}>
           {destinations.map(({ name }, index) => <button key={name} id={`home-tab-${index}`}
             type="button" role="tab" aria-selected={selected === index} aria-controls="home-hero"
             tabIndex={index === selected ? 0 : -1} ref={node => { buttons.current[index] = node; }}
-            onKeyDown={event => selectByKey(event, index)} onClick={() => { setSelected(index); setCycle(value => value + 1); }}>{name}</button>)}
-        </div>
-        <AccountLinks next={active.route} />
-      </header>
-      <section id="home-hero" role="tabpanel" aria-labelledby={`home-tab-${selected}`} className="home-hero" data-switched={selection !== null}>
+            onKeyDown={event => selectByKey(event, index)} onClick={() => choose(index)}>{name}</button>)}
+      </div>
+      <section id="home-hero" role="tabpanel" aria-labelledby={`home-tab-${selected}`} className="home-hero">
         <div className="home-stack">
           {destinations.map((destination, index) =>
             <div key={destination.route} className="home-copy home-layer" aria-hidden={selected !== index} inert={selected !== index}>
@@ -109,10 +116,18 @@ export function HomePage() {
             </div>
           )}
         </div>
-        <aside ref={preview} data-running={inView && playing} className="home-preview home-stack" aria-label={active.preview}>
+        <aside ref={preview} data-running={inView && playing} className="home-preview home-stack" aria-label={active.preview}
+          onPointerMove={event => {
+            if (event.pointerType !== "mouse") return;
+            const panel = event.currentTarget;
+            const bounds = panel.getBoundingClientRect();
+            panel.style.setProperty("--reflection", ((event.clientX - bounds.left) / bounds.width * 4 - 2) + "px");
+          }}
+          onPointerLeave={event => event.currentTarget.style.removeProperty("--reflection")}>
           {destinations.map((destination, index) =>
             <div key={destination.route} className="home-layer" aria-hidden={selected !== index} inert={selected !== index}>
-              <Preview destination={destination} playing={playing} cycle={selected === index ? cycle : 0} toggle={() => setPlaying(value => !value)} />
+              <Preview destination={destination} playing={playing} cycle={selected === index ? cycle : 0}
+                toggle={() => setPlaying(value => !value)} />
             </div>
           )}
         </aside>

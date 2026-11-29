@@ -91,14 +91,10 @@ export function AccountPage({ path }: { path: string }) {
     <input name={name} type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
       minLength={6} autoComplete="off" placeholder="6 digits" required /></label>;
   return <main className="visitor-page"><header className="visitor-header"><Brand /><a href="/">Back to home</a></header>
-    <div className="account-layout"><aside className="account-art" aria-label="Sample payment journey">
-      <div className="account-art-copy"><p className="visitor-eyebrow">Payment journey</p><h2>From BillPal<br/>to the bank.</h2></div>
-      <div className="account-ticket"><div className="ticket-top"><span>Electricity Board</span><span>Bill payment</span></div>
-        <strong>₹1,850<span>.00</span></strong><PaymentPath /><div className="ticket-bottom">Bank ledger entry <b>Executed</b></div>
-      </div></aside>
-    <section className="auth-form"><p className="visitor-eyebrow">Customer access</p>
-      <h1>{signup ? "Create an account." : unlock ? "Unlock your session." : "Welcome back."}</h1>
-      <p>{signup ? "Choose a password and a personal PIN to explore AgentGate." : unlock ? "Enter your six-digit customer PIN to continue." : "Log in to continue your payment journey."}</p>
+    <div className="account-layout">
+    <section className="auth-form">
+      <h1>{signup ? "Create an account" : unlock ? "Unlock your session" : "Log in"}</h1>
+      <p>{signup ? "Set a password and a six-digit PIN to access the recorded payment demos." : unlock ? "Enter your six-digit customer PIN to continue." : "Log in to return to the recorded payment demos."}</p>
       <form onSubmit={submit}>
         {!unlock && <><label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
         <div className="password-group"><label htmlFor="visitor-password">Password</label><span className="password-field"><input id="visitor-password" aria-describedby={signup ? "password-hint" : undefined} type={visible ? "text" : "password"} name="password"
@@ -112,7 +108,11 @@ export function AccountPage({ path }: { path: string }) {
       </form>
       {unlock ? <Logout /> : <p className="auth-switch">{signup ? "Already have an account? " : "New to AgentGate? "}
         <a href={authLink(signup ? "/login" : "/signup", next)}>{signup ? "Log in" : "Sign up"}</a></p>}
-    </section></div></main>;
+    </section><aside className="account-art" aria-label="Sample payment journey">
+      <h2>Example payment</h2>
+      <div className="account-ticket"><div className="ticket-top"><span>Electricity Board</span><span>Bill payment</span></div>
+        <strong>₹1,850<span>.00</span></strong><PaymentPath dimensional /><div className="ticket-bottom">Bank ledger entry <b>Executed</b></div>
+      </div></aside></div></main>;
 }
 
 export function SamplePage({ path }: { path: string }) {

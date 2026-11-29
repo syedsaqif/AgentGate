@@ -1,16 +1,34 @@
-﻿import { useEffect, useRef, type CSSProperties } from "react";
+﻿import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { pipeline } from "../demo/gateTimeline";
 
-export function PaymentPath() {
-  return <svg className="payment-path" viewBox="0 0 340 112" aria-hidden="true">
-    <path className="path-rail" d="M18 56H322" />
-    <path className="path-ink" pathLength="1" d="M18 56H322" />
-    {pipeline.map(([key], index) => <circle className="path-check" key={key}
-      cx={70 + index * 22} cy="56" r="3.5" style={{ "--crossing": (52 + index * 22) / 304 * 2.4 + "s" } as CSSProperties} />)}
-    <g className="path-packet"><circle cx="18" cy="56" r="11" opacity=".16" /><circle cx="18" cy="56" r="4.8" /></g>
-    <text x="8" y="32">BillPal</text><text x="169" y="88" textAnchor="middle">10 policy stages</text>
-    <text x="332" y="32" textAnchor="end">Ledger</text>
-  </svg>;
+export function PaymentPath({ dimensional = false }: { dimensional?: boolean }) {
+  const id = useId();
+  return <div className={dimensional ? "payment-path dimensional" : "payment-path"}>
+    <svg viewBox="0 0 340 104" aria-hidden="true">
+      <defs>
+        <linearGradient id={id + "-metal"} x1="0" y1="0" x2="1" y2=".25" gradientUnits="objectBoundingBox">
+          <stop stopColor="var(--silver)" /><stop offset=".18" stopColor="var(--edge)" />
+          <stop offset=".74" stopColor="var(--raised)" /><stop offset="1" stopColor="var(--silver)" />
+        </linearGradient>
+        <linearGradient id={id + "-active"} x2="1" y2=".3" gradientUnits="objectBoundingBox">
+          <stop stopColor="var(--lime)" /><stop offset=".42" stopColor="var(--lime)" />
+          <stop offset="1" stopColor="var(--positive-surface)" />
+        </linearGradient>
+      </defs>
+      <path className="path-rail" d="M18 74H322" />
+      {pipeline.map(([key], index) => <g key={key} transform={`translate(${70 + index * 22} 74)`}>
+        {dimensional && <g className="checkpoint-plane" style={{ "--plane-angle": (index - 4) * 1.2 + "deg" } as CSSProperties}>
+          <path d="M-7 -44 6 -61 6 14 -7 30Z" fill={`url(#${id}-${key === "mandate" ? "active" : "metal"})`} />
+          <path className="plate-edge" d="M-7 30V-44L6 -61" />
+          <path className="plate-reflection" d="M-4 -40 0 -45V12L-4 18Z" />
+        </g>}
+        <path className="path-check" d="M0 -4v8" />
+      </g>)}
+      <path className="path-ink" pathLength="1" d="M18 74H322" />
+      <g className="path-packet"><path d="M16 67h4v14h-4z" /></g>
+    </svg>
+    <div className="path-labels"><span>BillPal</span><span>10 checkpoints</span><span>Ledger</span></div>
+  </div>;
 }
 
 export function MandateScale() {
@@ -21,9 +39,9 @@ export function MandateScale() {
 }
 
 const steps = [
-  ["Set up a mandate", "Explore BillPal's per-payment limit in Demo Bank and see which bills fit your mandate."],
-  ["Run a scenario", "In Presenter Stage, choose a normal payment or a security test and watch the checks unfold."],
-  ["Verify a receipt", "In Payment Gate, check that the recorded receipt links to the executed payment."],
+  ["Set up a mandate", "In Demo Bank, see which bills fit BillPal’s spending limit."],
+  ["Run a scenario", "Replay a routine payment or a security test in Presenter Stage."],
+  ["Verify a receipt", "In Payment Gate, check that the receipt links to the bank execution entry."],
 ];
 
 function Illustration({ index }: { index: number }) {
@@ -34,32 +52,26 @@ function Illustration({ index }: { index: number }) {
 
 export function Walkthrough() {
   const section = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState(0);
   useEffect(() => {
     const root = section.current;
     if (!root) return;
     const rows = Array.from(root.querySelectorAll<HTMLElement>(".story-step"));
-    const scenes = root.querySelectorAll<HTMLElement>(".story-stage .story-art");
     let frame = 0;
     function paint() {
       frame = 0;
-      const bounds = rows.map(row => row.getBoundingClientRect());
-      const center = window.innerHeight * .5;
-      const centers = bounds.map(rect => rect.top + rect.height / 2);
-      const nearest = centers.reduce((best, y, index) =>
-        Math.abs(y - center) < Math.abs(centers[best] - center) ? index : best, 0);
-      bounds.forEach((rect, index) => {
-        scenes[index].dataset.current = String(index === nearest);
-        const start = rect.top + rect.height * .5;
-        const next = bounds[index + 1];
-        const interval = next ? next.top + next.height * .5 - start : rect.height;
-        const progress = Math.max(0, Math.min(1, (center - start) / Math.max(1, interval)));
-        const previous = bounds[index - 1];
-        const entry = previous ? Math.min(1, Math.max(0, (center - (previous.top + previous.height * .5)) / (start - previous.top - previous.height * .5))) : 1;
-        const opacity = Math.min(entry, next ? 1 - progress : 1);
-        scenes[index].style.setProperty("--presence", String(opacity));
-        const reveal = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / Math.max(1, rect.height * .65)));
-        rows[index].style.setProperty("--reveal", String(reveal));
+      if (!rows.length || window.innerWidth <= 704) return;
+      const centers = rows.map(row => {
+        const rect = row.getBoundingClientRect();
+        return rect.top + rect.height / 2 + window.scrollY;
       });
+      // Compress the scroll range when the final step is near the document footer.
+      const end = Math.min(centers[centers.length - 1] - innerHeight / 2,
+        document.documentElement.scrollHeight - innerHeight);
+      if (end <= 0) return;
+      const start = Math.max(0, Math.min(centers[0] - innerHeight / 2, end - (centers[centers.length - 1] - centers[0])));
+      const fraction = Math.max(0, Math.min(1, (window.scrollY - start) / (end - start)));
+      setCurrent(Math.round(fraction * (rows.length - 1)));
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
     paint();
@@ -72,14 +84,16 @@ export function Walkthrough() {
     };
   }, []);
   return <section ref={section} className="home-guide home-story" aria-labelledby="home-guide-title">
-    <h2 id="home-guide-title">How to Explore</h2>
+    <h2 id="home-guide-title">Follow the payment</h2>
     <div className="story-layout">
       <ol>{steps.map(([title, copy], index) => <li key={title} className="story-step">
-        <strong>{title}</strong><p>{copy}</p>
+        <button type="button" className="story-choice" aria-pressed={current === index} aria-controls="guide-illustration"
+          onClick={() => setCurrent(index)}>{title}</button>
+        <strong className="story-mobile-title">{title}</strong><p>{copy}</p>
         <div className="story-art story-inline"><Illustration index={index} /></div>
       </li>)}</ol>
-      <div className="story-stage" aria-hidden="true">
-        {steps.map(([title], index) => <div key={title} className="story-art" data-current={index === 0} style={{ "--presence": index === 0 ? 1 : 0 } as CSSProperties}><Illustration index={index} /></div>)}
+      <div id="guide-illustration" className="story-stage" role="region" aria-label="Walkthrough example">
+        {steps.map(([title], index) => <div key={title} className="story-art" aria-hidden={index !== current} data-current={index === current}><Illustration index={index} /></div>)}
       </div>
     </div>
   </section>;
