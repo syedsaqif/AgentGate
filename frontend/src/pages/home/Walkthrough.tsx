@@ -1,4 +1,5 @@
-﻿import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { usePointerSpotlight, useReveal } from "../../hooks/useReveal";
 import { pipeline } from "../demo/gateTimeline";
 
 export function PaymentPath({ dimensional = false }: { dimensional?: boolean }) {
@@ -14,9 +15,14 @@ export function PaymentPath({ dimensional = false }: { dimensional?: boolean }) 
           <stop stopColor="var(--lime)" /><stop offset=".42" stopColor="var(--lime)" />
           <stop offset="1" stopColor="var(--positive-surface)" />
         </linearGradient>
+        <linearGradient id={id + "-trail"} x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stopColor="var(--silver)" stopOpacity="0.45" />
+          <stop offset="65%" stopColor="var(--lime)" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="var(--lime)" stopOpacity="1" />
+        </linearGradient>
       </defs>
       <path className="path-rail" d="M18 74H322" />
-      {pipeline.map(([key], index) => <g key={key} transform={`translate(${70 + index * 22} 74)`}>
+      {pipeline.map(([key], index) => <g key={key} transform={`translate(${70 + index * 22} 74)`} style={{ "--check-index": index } as CSSProperties}>
         {dimensional && <g className="checkpoint-plane" style={{ "--plane-angle": (index - 4) * 1.2 + "deg" } as CSSProperties}>
           <path d="M-7 -44 6 -61 6 14 -7 30Z" fill={`url(#${id}-${key === "mandate" ? "active" : "metal"})`} />
           <path className="plate-edge" d="M-7 30V-44L6 -61" />
@@ -52,7 +58,11 @@ function Illustration({ index }: { index: number }) {
 
 export function Walkthrough() {
   const section = useRef<HTMLElement>(null);
+  const headingRef = useReveal<HTMLHeadingElement>();
   const [current, setCurrent] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const spotlight = usePointerSpotlight<HTMLDivElement>();
+
   useEffect(() => {
     const root = section.current;
     if (!root) return;
@@ -71,6 +81,7 @@ export function Walkthrough() {
       if (end <= 0) return;
       const start = Math.max(0, Math.min(centers[0] - innerHeight / 2, end - (centers[centers.length - 1] - centers[0])));
       const fraction = Math.max(0, Math.min(1, (window.scrollY - start) / (end - start)));
+      setProgress(fraction);
       setCurrent(Math.round(fraction * (rows.length - 1)));
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
@@ -83,16 +94,20 @@ export function Walkthrough() {
       cancelAnimationFrame(frame);
     };
   }, []);
+
+  const progressPct = Math.max(12, Math.round(((current / Math.max(1, steps.length - 1)) * 0.5 + progress * 0.5) * 100));
+
   return <section ref={section} className="home-guide home-story" aria-labelledby="home-guide-title">
-    <h2 id="home-guide-title">Follow the payment</h2>
+    <h2 ref={headingRef} id="home-guide-title">Follow the payment</h2>
     <div className="story-layout">
-      <ol>{steps.map(([title, copy], index) => <li key={title} className="story-step">
+      <ol style={{ "--scroll-progress": `${progressPct}%` } as CSSProperties}>{steps.map(([title, copy], index) => <li key={title} className="story-step">
         <button type="button" className="story-choice" aria-pressed={current === index} aria-controls="guide-illustration"
           onClick={() => setCurrent(index)}>{title}</button>
         <strong className="story-mobile-title">{title}</strong><p>{copy}</p>
         <div className="story-art story-inline"><Illustration index={index} /></div>
       </li>)}</ol>
-      <div id="guide-illustration" className="story-stage" role="region" aria-label="Walkthrough example">
+      <div id="guide-illustration" className="story-stage" role="region" aria-label="Walkthrough example"
+        onPointerMove={spotlight.onPointerMove} onPointerLeave={spotlight.onPointerLeave}>
         {steps.map(([title], index) => <div key={title} className="story-art" aria-hidden={index !== current} data-current={index === current}><Illustration index={index} /></div>)}
       </div>
     </div>

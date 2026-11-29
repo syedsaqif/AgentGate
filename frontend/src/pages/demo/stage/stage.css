@@ -1,11 +1,18 @@
 body:has(.presenter-stage) { background: var(--ink); }
-.presenter-stage { color: var(--text); font: 1rem/1.45 "Geist Variable", system-ui, sans-serif; }
+.presenter-stage {
+  position: relative;
+  z-index: 1;
+  color: var(--text);
+  font: 1rem/1.45 "Geist Variable", system-ui, sans-serif;
+}
 .stage-bar {
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--ink);
-  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--lime) 14%, var(--line));
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.7);
 }
 .stage-heading, .stage-toolbar { padding-inline: 24px; display: flex; align-items: center; gap: 16px; }
 .stage-heading { min-height: 64px; justify-content: space-between; border-bottom: 1px solid var(--line); }
@@ -28,7 +35,17 @@ body:has(.presenter-stage) { background: var(--ink); }
 .stage-actions button { background: transparent; border-color: transparent; color: var(--silver); }
 .stage-actions button:hover:not(:disabled) { background: var(--raised); color: var(--text); border-color: transparent; }
 .stage-bar button:disabled { opacity: .65; }
-.stage-bar .stage-run { background: var(--lime); color: var(--ink); border-color: var(--lime); font-weight: 600; }
+.stage-bar .stage-run {
+  background: linear-gradient(135deg, var(--lime) 0%, color-mix(in srgb, var(--lime) 84%, #ffffff) 100%);
+  color: var(--ink);
+  border-color: var(--lime);
+  font-weight: 600;
+  box-shadow: 0 4px 16px -4px rgba(184, 242, 58, 0.3);
+}
+.stage-bar .stage-run:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -4px rgba(184, 242, 58, 0.45);
+}
 .stage-picker select { max-width: min(24rem, 80vw); }
 .stage-bar select optgroup {
   background: var(--raised);
@@ -46,7 +63,15 @@ body:has(.presenter-stage) { background: var(--ink); }
 .stage-mode button[aria-pressed=true] { background: var(--raised); border-color: var(--edge); color: var(--text); }
 .stage-badge { display: inline-flex; align-items: center; gap: 8px; color: var(--silver); font: 12px/1.5 var(--mono); white-space: nowrap; }
 .stage-badge::before { content: ""; width: 4px; height: 10px; background: currentColor; }
-.stage-badge[data-mode=live]::before { background: var(--lime); }
+.stage-badge[data-mode=live]::before {
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime);
+  animation: stage-live-pulse 2s ease-in-out infinite;
+}
+@keyframes stage-live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
 .stage-help { padding: 12px 24px; display: flex; gap: 8px 16px; flex-wrap: wrap; color: var(--silver); font-size: 13px; }
 .stage-panes { display: grid; grid-template-columns: minmax(12rem, .9fr) minmax(0, 2.25fr) minmax(16rem, 1.1fr); gap: 16px; padding: 4px 24px 24px; align-items: stretch; }
 .stage-panes > * { min-width: 0; border-radius: .65rem; box-sizing: border-box; }
@@ -180,10 +205,26 @@ body:has(.presenter-stage) { background: var(--ink); }
 }
 
 
-.stage-bank, .stage-agent { border-top: 1px solid var(--edge); border-radius: 0; }
+.stage-bank, .stage-agent {
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--silver) 22%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(12px);
+}
+.stage-gate {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--lime) 12%, var(--line));
+}
+.stage-bank .bank-demo,
+.stage-bank .bank-header {
+  background: transparent;
+}
 .stage-gate .gate-panel { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 .stage-compare-col { min-width: 0; overflow-wrap: anywhere; }
-.stage-compare-dialog::backdrop { background: #030407c9; }
+.stage-compare-dialog::backdrop { background: rgba(3, 4, 7, 0.78); backdrop-filter: blur(6px); }
 @media (max-width: 850px) {
   .stage-panes { display: flex; flex-direction: column; }
   .stage-agent, .stage-gate, .stage-bank { overflow: visible; }

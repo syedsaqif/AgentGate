@@ -3,6 +3,8 @@ body:has(.gate-demo) {
 }
 
 .gate-demo {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   max-width: 106rem;
   padding: clamp(1rem, 2.4vw, 2.5rem);
@@ -57,10 +59,16 @@ body:has(.gate-demo) {
 .gate-gap { color: var(--warning); padding-block: 0.4rem 0.9rem; }
 .gate-panel {
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 0.95rem;
   padding: clamp(0.85rem, 1.65vw, 1.5rem);
-  background: var(--surface);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--raised) 40%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 82%, transparent) 100%);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(241, 242, 246, 0.06), 0 16px 36px -20px rgba(0, 0, 0, 0.55);
+  transition: border-color 240ms ease, box-shadow 260ms ease;
+}
+.gate-panel:hover {
+  border-color: color-mix(in srgb, var(--lime) 20%, var(--edge));
 }
 .gate-request { display: grid; grid-template-columns: minmax(11rem, 1fr) 3.8fr; gap: 1rem 1.5rem; }
 .gate-request-title { border-inline-end: 1px solid var(--line); }
@@ -195,7 +203,11 @@ body:has(.gate-demo) {
 .gate-lanes [data-status="failed"] { color: var(--danger); border-color: var(--danger); background: var(--danger-surface); }
 .gate-lanes [data-status="suspended"] { color: var(--danger); border-color: var(--danger); background: var(--danger-surface); }
 .gate-lanes [data-status="skipped"] { border-style: dashed; }
-.gate-lanes [aria-current="step"] { background: var(--raised); border-bottom-color: var(--lime); }
+.gate-lanes [aria-current="step"] {
+  background: color-mix(in srgb, var(--raised) 90%, var(--lime) 10%);
+  border-bottom-color: var(--lime);
+  box-shadow: 0 6px 20px -8px rgba(184, 242, 58, 0.35);
+}
 .gate-packet-dock {
   position: absolute;
   inset: var(--gate-lane-track) auto auto 50%;
@@ -222,6 +234,7 @@ body:has(.gate-demo) {
   border-radius: 0.16rem;
   background: currentColor;
   outline: 1px solid var(--ink);
+  box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
 }
 .gate-packet[data-state="waiting"] { color: var(--warning); }
 .gate-packet[data-state="failed"] { color: var(--danger); }
@@ -288,7 +301,8 @@ body:has(.gate-demo) {
   transform: translateX(-50%);
   border-radius: 0.2rem;
   background: var(--text);
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), 0 0 10px rgba(241, 242, 246, 0.5);
+  transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .gate-scale { position: relative; display: flex; justify-content: space-between; color: var(--silver); font-size: 0.8em; margin: 0.26rem 0 0.7rem; }
 .gate-scale span[style] { position: absolute; transform: translateX(-50%); }
@@ -311,7 +325,11 @@ body:has(.gate-demo) {
 .gate-decision { font-size: 0.74em; }
 .gate-result > p { margin-top: 0.35rem; }
 .gate-result > strong { display: inline-block; font-size: clamp(1.6rem, 2.55vw, 2.65rem); line-height: 1.16; margin: 0.2rem 0; }
-.gate-result[data-outcome="executed"] { border-color: var(--edge); background: var(--positive-surface); }
+.gate-result[data-outcome="executed"] {
+  border-color: color-mix(in srgb, var(--lime) 34%, var(--edge));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--positive-surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 90%, transparent) 100%);
+  box-shadow: 0 0 40px -16px rgba(184, 242, 58, 0.25);
+}
 .gate-result[data-outcome="executed"] > strong { color: var(--lime); }
 .gate-result[data-outcome="denied"] > strong, .gate-result[data-outcome="rejected"] > strong { color: var(--danger); }
 .gate-result[data-outcome="pending"] { border-color: var(--warning); }

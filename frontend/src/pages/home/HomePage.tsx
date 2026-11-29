@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { AmbientField } from "../../components/AmbientField";
+import { AnimatedText } from "../../components/AnimatedText";
+import { usePointerSpotlight } from "../../hooks/useReveal";
 import { AccountLinks } from "../visitor/VisitorPages";
 import { pipeline } from "../demo/gateTimeline";
 import "./home.css";
@@ -6,10 +9,10 @@ import "./walkthrough.css";
 import { MandateScale, PaymentPath, Walkthrough } from "./Walkthrough";
 
 const destinations = [
-  { name: "Presenter Stage", route: "/demo", title: "From AI request to bank ledger", description: "Follow BillPal’s ₹1,850 electricity payment through identity, spending limits and risk checks.", preview: "Payment journey" },
-  { name: "Demo Bank", route: "/demo/bank", title: "Set the terms for BillPal", description: "Choose the payee, set a per-payment limit and decide when to require approval.", preview: "Agent mandate" },
-  { name: "Payment Assistant", route: "/demo/agent", title: "Give BillPal a bill to pay", description: "See how BillPal turns a request in your own words into a payment for AgentGate to check.", preview: "BillPal conversation" },
-  { name: "Payment Gate", route: "/demo/gate", title: "Inspect the payment decision", description: "See which checks passed, where a request stopped and why AgentGate reached its decision.", preview: "Evaluation stages" },
+  { name: "Presenter Stage", route: "/demo", eyebrow: "Live Payment Pipeline", title: "From AI request to bank ledger", description: "Follow BillPal’s ₹1,850 electricity payment through identity, spending limits and risk checks.", preview: "Payment journey" },
+  { name: "Demo Bank", route: "/demo/bank", eyebrow: "Scoped Spending Mandates", title: "Set the terms for BillPal", description: "Choose the payee, set a per-payment limit and decide when to require approval.", preview: "Agent mandate" },
+  { name: "Payment Assistant", route: "/demo/agent", eyebrow: "Natural-Language Execution", title: "Give BillPal a bill to pay", description: "See how BillPal turns a request in your own words into a payment for AgentGate to check.", preview: "BillPal conversation" },
+  { name: "Payment Gate", route: "/demo/gate", eyebrow: "10-Stage Policy Engine", title: "Inspect the payment decision", description: "See which checks passed, where a request stopped and why AgentGate reached its decision.", preview: "Evaluation stages" },
 ] as const;
 
 type Destination = (typeof destinations)[number];
@@ -55,9 +58,10 @@ function Preview({ destination, playing, toggle, cycle }: { destination: Destina
 export function HomePage() {
   const [selected, setSelected] = useState(0);
   const preview = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(true);
   const [playing, setPlaying] = useState(true);
   const [cycle, setCycle] = useState(0);
+  const spotlight = usePointerSpotlight<HTMLElement>();
 
   useEffect(() => {
     const panel = preview.current;
@@ -95,6 +99,7 @@ export function HomePage() {
   }
 
   return <main className="home-page">
+    <AmbientField intensity={1.1} />
     <div className="home-wrap">
       <header className="home-header">
         <span className="home-brand">AgentGate</span>
@@ -109,21 +114,21 @@ export function HomePage() {
       </div>
       <section id="home-hero" role="tabpanel" aria-labelledby={`home-tab-${selected}`} className="home-hero">
         <div className="home-stack">
-          {destinations.map((destination, index) =>
-            <div key={destination.route} className="home-copy home-layer" aria-hidden={selected !== index} inert={selected !== index}>
-              <h1>{destination.title}</h1><p>{destination.description}</p>
-              <a className="home-action" href={destination.route}>Open {destination.name} <span aria-hidden="true">&rarr;</span></a>
-            </div>
-          )}
+          {destinations.map((destination, index) => {
+            const isSelected = selected === index;
+            return (
+              <div key={destination.route} className="home-copy home-layer" aria-hidden={!isSelected} inert={!isSelected}>
+                <span className="home-eyebrow"><i aria-hidden="true" />{destination.eyebrow}</span>
+                <h1>{isSelected ? <AnimatedText key={`${destination.route}-${selected}`} text={destination.title} /> : destination.title}</h1>
+                <p>{destination.description}</p>
+                <a className="home-action" href={destination.route}>Open {destination.name} <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            );
+          })}
         </div>
         <aside ref={preview} data-running={inView && playing} className="home-preview home-stack" aria-label={active.preview}
-          onPointerMove={event => {
-            if (event.pointerType !== "mouse") return;
-            const panel = event.currentTarget;
-            const bounds = panel.getBoundingClientRect();
-            panel.style.setProperty("--reflection", ((event.clientX - bounds.left) / bounds.width * 4 - 2) + "px");
-          }}
-          onPointerLeave={event => event.currentTarget.style.removeProperty("--reflection")}>
+          onPointerMove={spotlight.onPointerMove}
+          onPointerLeave={spotlight.onPointerLeave}>
           {destinations.map((destination, index) =>
             <div key={destination.route} className="home-layer" aria-hidden={selected !== index} inert={selected !== index}>
               <Preview destination={destination} playing={playing} cycle={selected === index ? cycle : 0}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { AmbientField } from "../../components/AmbientField";
 import { PaymentPath } from "../home/Walkthrough";
 import { SampleWorkspace } from "./SampleWorkspace";
 import "./visitor.css";
@@ -121,7 +122,7 @@ export function SamplePage({ path }: { path: string }) {
     if (state === "anonymous" || state === "locked")
       window.location.replace(authLink(state === "locked" ? "/unlock" : "/login", path));
   }, [state, path]);
-  return <main className="visitor-page"><header className="visitor-header"><Brand />{state === "unlocked" && <Logout />}</header>
+  return <main className="visitor-page"><AmbientField intensity={0.95} /><header className="visitor-header"><Brand />{state === "unlocked" && <Logout />}</header>
     {state === "unlocked" ? <SampleWorkspace path={path} /> : <p role="status">{state === "error" ?
       <>Could not check your session. <button onClick={() => window.location.reload()}>Try again</button></> : "Checking your session…"}</p>}
   </main>;

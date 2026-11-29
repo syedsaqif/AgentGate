@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="vgpu/client" />
 
 interface ImportMetaEnv {
   readonly VITE_GATEWAY_ORIGIN?: string;
