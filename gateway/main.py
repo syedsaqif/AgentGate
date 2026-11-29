@@ -293,6 +293,9 @@ def create_app(
     register_error_handlers(app)
 
     # Mount platform routers
+    from gateway.visitors import router as visitor_router
+
+    app.include_router(visitor_router)
     app.include_router(health_router)
     app.include_router(customer_mandates_router)
     app.include_router(pipeline_router)

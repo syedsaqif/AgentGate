@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { CONTRACT_VERSION } from "../../api/types";
+import { AccountLinks } from "../visitor/VisitorPages";
 import { pipeline } from "../demo/gateTimeline";
 import "./home.css";
+import "./walkthrough.css";
 import { MandateScale, PaymentPath, Walkthrough } from "./Walkthrough";
 
 const destinations = [
@@ -13,9 +14,15 @@ const destinations = [
 
 type Destination = (typeof destinations)[number];
 
-function Preview({ destination }: { destination: Destination }) {
+function Preview({ destination, playing, toggle, cycle }: { destination: Destination; playing: boolean; toggle: () => void; cycle: number }) {
   return <>
-    <div className="home-preview-heading"><h2>{destination.preview}</h2><span>Example</span></div>
+    <div className="home-preview-heading"><h2>{destination.preview}</h2><div className="preview-controls"><span>Example</span>
+      <button type="button" aria-label={playing ? "Pause preview animation" : "Play preview animation"}
+        title={playing ? "Pause preview animation" : "Play preview animation"} onClick={toggle}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">{playing
+          ? <path d="M4 3h3v10H4zm5 0h3v10H9z" /> : <path d="M4 2l9 6-9 6z" />}</svg>
+      </button></div></div>
+    <div className="preview-sequence" key={cycle}>
     {destination.route === "/demo" && <>
       <div className="home-amount">₹1,850<span>.00</span></div>
       <p className="home-payee">Electricity Board</p>
@@ -38,6 +45,7 @@ function Preview({ destination }: { destination: Destination }) {
     {destination.route === "/demo/gate" && <ol className="home-stages">
       {pipeline.map(([key, label], index) => <li key={key} style={{ "--delay": (index * .14) + "s" } as CSSProperties} className={key === "mandate" ? "home-stage-highlight" : undefined}><span>{String(index + 1).padStart(2, "0")}</span>{label}</li>)}
     </ol>}
+    </div>
   </>;
 }
 
@@ -45,18 +53,26 @@ export function HomePage() {
   const [selection, setSelected] = useState<number | null>(null);
   const selected = selection ?? 0;
   const preview = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const [cycle, setCycle] = useState(0);
+
   useEffect(() => {
     const panel = preview.current;
-    if (!panel || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        panel.dataset.visible = "true";
-        observer.disconnect();
-      }
-    }, { threshold: .25 });
+    if (!panel) return;
+    if (typeof IntersectionObserver === "undefined") { setInView(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .1 });
     observer.observe(panel);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!playing || !inView) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setCycle(value => value + 1);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [playing, inView, selected]);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const active = destinations[selected];
 
@@ -80,9 +96,9 @@ export function HomePage() {
           {destinations.map(({ name }, index) => <button key={name} id={`home-tab-${index}`}
             type="button" role="tab" aria-selected={selected === index} aria-controls="home-hero"
             tabIndex={index === selected ? 0 : -1} ref={node => { buttons.current[index] = node; }}
-            onKeyDown={event => selectByKey(event, index)} onClick={() => setSelected(index)}>{name}</button>)}
+            onKeyDown={event => selectByKey(event, index)} onClick={() => { setSelected(index); setCycle(value => value + 1); }}>{name}</button>)}
         </div>
-        <span className="home-version">Contract v{CONTRACT_VERSION}</span>
+        <AccountLinks next={active.route} />
       </header>
       <section id="home-hero" role="tabpanel" aria-labelledby={`home-tab-${selected}`} className="home-hero" data-switched={selection !== null}>
         <div className="home-stack">
@@ -93,10 +109,10 @@ export function HomePage() {
             </div>
           )}
         </div>
-        <aside ref={preview} className="home-preview home-stack" aria-label={active.preview}>
+        <aside ref={preview} data-running={inView && playing} className="home-preview home-stack" aria-label={active.preview}>
           {destinations.map((destination, index) =>
             <div key={destination.route} className="home-layer" aria-hidden={selected !== index} inert={selected !== index}>
-              <Preview destination={destination} />
+              <Preview destination={destination} playing={playing} cycle={selected === index ? cycle : 0} toggle={() => setPlaying(value => !value)} />
             </div>
           )}
         </aside>

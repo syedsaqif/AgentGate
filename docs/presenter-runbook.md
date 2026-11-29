@@ -1,6 +1,6 @@
 # AgentGate Presenter Runbook
 
-This runbook guides presenters through the live and recorded demonstration of AgentGate using the integrated `/demo` presenter stage.
+This runbook guides presenters through the live and recorded demonstration of AgentGate using the integrated `/presenter` presenter stage.
 
 ---
 
@@ -23,14 +23,14 @@ npm --prefix frontend run dev
 ```
 
 Open your browser to:
-- **Presenter Stage**: `http://localhost:5173/demo`
+- **Presenter Stage**: `http://localhost:5173/presenter`
 
 Standalone routes remain directly accessible:
 - **Customer Workspace**: `http://localhost:5173/customer`
 - **Ops Workspace**: `http://localhost:5173/ops`
-- **Bank App**: `http://localhost:5173/demo/bank`
-- **Gate Visualizer**: `http://localhost:5173/demo/gate`
-- **Agent Chat**: `http://localhost:5173/demo/agent`
+- **Bank App**: `http://localhost:5173/presenter/bank`
+- **Gate Visualizer**: `http://localhost:5173/presenter/gate`
+- **Agent Chat**: `http://localhost:5173/presenter/agent`
 
 ---
 
@@ -57,7 +57,7 @@ Every demonstration assumes the default customer mandate:
 
 | Action | How to Execute | What it Resets | What it Preserves | When to Use |
 | --- | --- | --- | --- | --- |
-| **Soft Reset** | Click **Soft reset** in `/demo` bar (or `POST /demo/reset`) | Reinstates `agt_billpal` in Agent Registry (clears circuit breaker suspension); creates fresh default 7-day mandate. | Preserves current bank balance, transactions ledger, and historical risk scoring. | Between rapid demo runs when an attack (e.g., M1 or L5) has suspended BillPal. |
+| **Soft Reset** | Click **Soft reset** in `/presenter` bar (or `POST /demo/reset`) | Reinstates `agt_billpal` in Agent Registry (clears circuit breaker suspension); creates fresh default 7-day mandate. | Preserves current bank balance, transactions ledger, and historical risk scoring. | Between rapid demo runs when an attack (e.g., M1 or L5) has suspended BillPal. |
 | **Fresh Reset** | Restart launcher (`tools/demo_stage.ps1`) | Generates fresh SQLite databases (`gateway.db`, `bank.db`); resets balance to 12,500,000 paise; re-seeds synthetic baseline payments. | Nothing from previous runs. | Before formal evaluation or judging rehearsal. |
 
 ---
@@ -65,7 +65,7 @@ Every demonstration assumes the default customer mandate:
 ## 4. 90-Second N1 $\to$ M1 Presenter Script
 
 ### Setup (0:00 – 0:15)
-- Open `http://localhost:5173/demo` on the projector.
+- Open `http://localhost:5173/presenter` on the projector.
 - Point out the three panes:
   - **Left**: BillPal Agent chat interface.
   - **Center**: Payment Gate visualizer (dominant width at 2.95fr).
@@ -132,7 +132,7 @@ Every demonstration assumes the default customer mandate:
 ## 6. Offline Replay & Side-by-Side Comparison
 
 ### Offline Replay Mode
-1. In the top bar, click the **Recorded** button (or navigate to `/demo?mode=recorded`).
+1. In the top bar, click the **Recorded** button (or navigate to `/presenter?mode=recorded`).
 2. The persistent badge in the top right changes from green **Live** to amber **Recorded**.
 3. Stop backend services if desired:
    ```powershell

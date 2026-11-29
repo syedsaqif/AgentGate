@@ -23,7 +23,7 @@ async function exercise(browser, script) {
     await vite.listen();
     const ui = "http://127.0.0.1:" + vite.httpServer.address().port;
     await stack.startDemo(ui, verifier.url);
-    await page.goto(ui + "/demo");
+    await page.goto(ui + "/presenter");
     const button = name => page.getByRole("button", {name,exact:true});
     const gate = page.getByRole("region", {name:"Gate",exact:true});
     const result = page.getByRole("region", {name:"Run result"});
@@ -92,7 +92,7 @@ async function exercise(browser, script) {
       }
       const requests = [];
       page.on("request", r => requests.push({url:r.url(),method:r.method()}));
-      await page.goto(ui+"/demo?mode=recorded");
+      await page.goto(ui+"/presenter?mode=recorded");
       for (const [id,text] of [["P1","Bank executed"],["I1","Agent suspended"],["P4","Customer approved"],["L1","Per-transaction cap"]]) {
         await scenario.selectOption(id);
         await button("Play recording").click();

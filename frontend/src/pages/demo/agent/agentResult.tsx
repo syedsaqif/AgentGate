@@ -71,8 +71,8 @@ export function AgentResult({ steps, card, stage }: { steps: Step[]; card?: Scen
           {end.delta ? `${end.delta < 0 ? "−" : "+"}${formatInrPaise(Math.abs(end.delta))}` : "₹0"}
         </dd></>}
       </dl>
-      {!stage && result?.status === "PENDING_APPROVAL" && <a href="/demo/bank">Open Demo Bank</a>}
-      {!stage && ids.map((id) => <p key={id}><a href={`/demo/gate?request_id=${encodeURIComponent(id)}`}>View Gate run · {id}</a></p>)}
+      {!stage && result?.status === "PENDING_APPROVAL" && <a href="/presenter/bank">Open Demo Bank</a>}
+      {!stage && ids.map((id) => <p key={id}><a href={`/presenter/gate?request_id=${encodeURIComponent(id)}`}>View Gate run · {id}</a></p>)}
       {card && <Comparison card={card} steps={steps} />}
     </section>}
   </>;

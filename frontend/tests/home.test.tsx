@@ -21,7 +21,8 @@ describe("HomePage", () => {
       fireEvent.click(screen.getByRole("tab", { name }));
       expect(screen.getByRole("tabpanel", { name })).toBeVisible();
       expect(screen.getByRole("heading", { name: preview })).toBeVisible();
-      expect(screen.getAllByRole("link")).toHaveLength(1);
+      expect(screen.getByRole("link", { name: "Log in" })).toBeVisible();
+      expect(screen.getByRole("link", { name: "Sign up" })).toBeVisible();
       expect(screen.getByRole("link", { name: "Open " + name })).toHaveAttribute("href", route);
     }
 

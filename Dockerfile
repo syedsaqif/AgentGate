@@ -22,5 +22,6 @@ COPY gateway/ gateway/
 COPY simulator/ simulator/
 COPY tools/ tools/
 COPY deploy/ deploy/
+COPY frontend/src/pages/demo/traces/ frontend/src/pages/demo/traces/
 COPY --from=frontend /build/dist/ /srv/agentgate/
 CMD ["bash", "deploy/start.sh"]

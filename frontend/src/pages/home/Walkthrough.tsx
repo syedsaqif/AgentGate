@@ -1,13 +1,12 @@
 ﻿import { useEffect, useRef, type CSSProperties } from "react";
 import { pipeline } from "../demo/gateTimeline";
-import "./walkthrough.css";
 
 export function PaymentPath() {
   return <svg className="payment-path" viewBox="0 0 340 112" aria-hidden="true">
     <path className="path-rail" d="M18 56H322" />
     <path className="path-ink" pathLength="1" d="M18 56H322" />
     {pipeline.map(([key], index) => <circle className="path-check" key={key}
-      cx={70 + index * 22} cy="56" r="3.5" style={{ "--delay": (52 + index * 22) / 304 * 1.9 + "s" } as CSSProperties} />)}
+      cx={70 + index * 22} cy="56" r="3.5" style={{ "--crossing": (52 + index * 22) / 304 * 2.4 + "s" } as CSSProperties} />)}
     <g className="path-packet"><circle cx="18" cy="56" r="11" opacity=".16" /><circle cx="18" cy="56" r="4.8" /></g>
     <text x="8" y="32">BillPal</text><text x="169" y="88" textAnchor="middle">10 policy stages</text>
     <text x="332" y="32" textAnchor="end">Ledger</text>
@@ -22,9 +21,9 @@ export function MandateScale() {
 }
 
 const steps = [
-  ["Set up a mandate", "Sign in to Demo Bank with PIN 4821 to adjust BillPal’s spending limits."],
+  ["Set up a mandate", "Explore BillPal's per-payment limit in Demo Bank and see which bills fit your mandate."],
   ["Run a scenario", "In Presenter Stage, choose a normal payment or a security test and watch the checks unfold."],
-  ["Verify a receipt", "Download an executed payment’s QR code to verify its receipt offline."],
+  ["Verify a receipt", "In Payment Gate, check that the recorded receipt links to the executed payment."],
 ];
 
 function Illustration({ index }: { index: number }) {
@@ -45,7 +44,11 @@ export function Walkthrough() {
       frame = 0;
       const bounds = rows.map(row => row.getBoundingClientRect());
       const center = window.innerHeight * .5;
+      const centers = bounds.map(rect => rect.top + rect.height / 2);
+      const nearest = centers.reduce((best, y, index) =>
+        Math.abs(y - center) < Math.abs(centers[best] - center) ? index : best, 0);
       bounds.forEach((rect, index) => {
+        scenes[index].dataset.current = String(index === nearest);
         const start = rect.top + rect.height * .5;
         const next = bounds[index + 1];
         const interval = next ? next.top + next.height * .5 - start : rect.height;
@@ -76,7 +79,7 @@ export function Walkthrough() {
         <div className="story-art story-inline"><Illustration index={index} /></div>
       </li>)}</ol>
       <div className="story-stage" aria-hidden="true">
-        {steps.map(([title], index) => <div key={title} className="story-art" style={{ "--presence": index === 0 ? 1 : 0 } as CSSProperties}><Illustration index={index} /></div>)}
+        {steps.map(([title], index) => <div key={title} className="story-art" data-current={index === 0} style={{ "--presence": index === 0 ? 1 : 0 } as CSSProperties}><Illustration index={index} /></div>)}
       </div>
     </div>
   </section>;

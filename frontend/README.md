@@ -2,6 +2,14 @@
 
 Run these commands in Windows PowerShell from the repository root. The package uses Node.js 24 and npm 11.
 
+## Visitor accounts and sample demos
+
+Open `/` for the animated homepage. Sign up with an email, password, and six-digit personal PIN. Returning visitors log in and unlock their session before opening `/demo`, `/demo/bank`, `/demo/agent`, or `/demo/gate`. Live presenter workspaces use `/presenter` and its bank, agent, and gate subpaths.
+
+Run the gateway and Vite together for account access. Vite proxies `/v1/visitor` to `http://127.0.0.1:8000`. Set `VISITOR_GATEWAY_ORIGIN` in the Vite environment to select a different gateway. In production, Nginx serves the frontend and forwards the same API path.
+
+Visitor accounts and sessions use SQLite at `runtime/visitors.db`. For a hosted deployment, set `AGENTGATE_VISITOR_DB` to a file on a persistent volume so accounts survive container replacement. The checked-in Render blueprint has no volume configured.
+
 ## Mock mode
 
 ```powershell

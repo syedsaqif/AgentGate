@@ -253,7 +253,7 @@ async function run() {
       try {
         const bankPage = await context.newPage();
         bankPage.setDefaultTimeout(10_000);
-        await bankPage.goto(origin + "/demo/bank");
+        await bankPage.goto(origin + "/presenter/bank");
         await bankPage.getByLabel("Customer PIN").fill(pin);
         await button(bankPage, "Sign in").click();
         await bankPage.getByText("Live updates", { exact: true }).waitFor();

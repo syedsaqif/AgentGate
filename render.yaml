@@ -1,7 +1,7 @@
 services:
   # AgentGate Unified Production Web Service
   - type: web
-    name: agentgate
+    name: agentgate-visitor
     runtime: docker
     plan: free
     region: oregon

@@ -6,6 +6,7 @@ import { CONTRACT_VERSION } from "./api/types";
 import { ErrorNotice } from "./components/ErrorNotice";
 import { CustomerPage } from "./pages/customer/CustomerPage";
 import { OpsPage } from "./pages/ops/OpsPage";
+import { AccountPage, SamplePage, demoPaths } from "./pages/visitor/VisitorPages";
 import { HomePage } from "./pages/home/HomePage";
 
 const PresenterStage = lazy(() => import("./pages/demo/stage/PresenterStage"));
@@ -23,16 +24,18 @@ export function App(props: AppProps) {
   if (path === "" || path === "/home") {
     return <HomePage />;
   }
-  if (path === "/demo") {
+  if (["/signup", "/login", "/unlock"].includes(path)) return <AccountPage path={path} />;
+  if (demoPaths.includes(path)) return <SamplePage path={path} />;
+  if (path === "/presenter") {
     return <Suspense fallback={<main>Loading presenter stage…</main>}><PresenterStage /></Suspense>;
   }
-  if (path === "/demo/gate") {
+  if (path === "/presenter/gate") {
     return <Suspense fallback={<main>Loading payment gate…</main>}><DemoGatePage /></Suspense>;
   }
-  if (path === "/demo/bank") {
+  if (path === "/presenter/bank") {
     return <Suspense fallback={<main>Loading bank…</main>}><DemoBankPage /></Suspense>;
   }
-  if (path === "/demo/agent") {
+  if (path === "/presenter/agent") {
     return <Suspense fallback={<main>Loading assistant…</main>}><DemoAgentPage /></Suspense>;
   }
   const isOps = path === "/ops";

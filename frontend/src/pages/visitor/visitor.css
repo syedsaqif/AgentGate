@@ -1,0 +1,58 @@
+.account-links,.visitor-header { display:flex; align-items:center; justify-content:space-between; gap:.65rem }
+.account-links { justify-self:end; white-space:nowrap; font-size:.94rem }
+.account-links a,.visitor-header a,.auth-switch a { color:inherit; text-decoration:none }
+.account-links a:hover,.visitor-header a:hover,.auth-switch a:hover { text-decoration:underline }
+.visitor-page { --cream:#f4ede0; --muted:#bec7d6; --line:#465168; box-sizing:border-box; min-height:100svh; max-width:none; padding:0 max(5vw,calc((100vw - 78rem)/2)) 3rem; color:var(--cream); background:#14213d }
+.visitor-header { min-height:5.3rem; border-bottom:1px solid var(--line) }
+.visitor-brand { font:600 1.6rem Georgia,serif; letter-spacing:-.06em }
+.account-layout { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:clamp(2rem,7vw,8rem); padding:clamp(2rem,6vh,5rem) 0 }
+.account-art { padding:clamp(1.6rem,4vw,4.5rem); min-height:32rem; display:flex; flex-direction:column; justify-content:space-between; gap:4rem; border:1px solid #404c61; border-radius:1.4rem; overflow:hidden; background:repeating-linear-gradient(90deg,transparent 0 5px,#14213d22 6px 8px),radial-gradient(ellipse at 86% 51%,#bf665b 0%,#775052 23%,#27344c 55%,#182640 82%) }
+.visitor-eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.78rem; font-weight:650; color:#edbdac; margin:0 0 1.2rem }
+.account-art h2,.visitor-page h1 { font:400 clamp(3rem,5vw,5.4rem)/1.02 Georgia,serif; letter-spacing:-.055em; margin:0 }
+.account-ticket,.sample-card { background:linear-gradient(140deg,#354157,#1c2b44 80%); border:1px solid #657185; border-radius:1rem; padding:clamp(1.3rem,3vw,2.5rem); box-shadow:4px 5px 0 #25324a,5px 6px 0 #58637a }
+.ticket-top,.ticket-bottom { display:flex; justify-content:space-between; gap:.6rem; color:#ced5df; font-size:.88rem; padding-bottom:.8rem; border-bottom:1px solid var(--line) }
+.ticket-bottom { padding:.8rem 0 0; border-top:1px solid var(--line); border-bottom:none }
+.account-ticket>strong,.sample-card h2 { display:block; font:400 3.2rem Georgia,serif; letter-spacing:-.05em; margin:.9rem 0 }
+.account-ticket>strong span { font-size:.65em }
+.auth-form { width:100%; max-width:27rem; justify-self:center }
+.visitor-page h1 { font-size:clamp(2.75rem,4.3vw,4.4rem) }
+.auth-form>p:not(.visitor-eyebrow),.sample-layout>div>p:not(.visitor-eyebrow) { color:var(--muted); line-height:1.65 }
+.auth-form form,.password-group,.visitor-page label { display:grid; gap:.45rem }
+.auth-form form { gap:1.15rem; margin:1.9rem 0 1.3rem }
+.visitor-page input:not([type=range]),.visitor-page select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #697489; border-radius:.65rem; padding:.8rem 1rem; color:var(--cream); background:#1d2b45; font:inherit }
+.visitor-page input::placeholder { color:#aeb8c8 }
+.visitor-page :focus-visible,.account-links :focus-visible { outline:2px solid #ffc2a7; outline-offset:3px }
+.visitor-page label { font-size:.94rem; font-weight:550 }
+.visitor-page small { color:var(--muted); font-weight:400 }
+.password-field { position:relative; display:block }
+.password-field input { padding-right:4.3rem!important }
+.password-field button { position:absolute; right:.6rem; top:50%; transform:translateY(-50%); color:var(--cream); background:none; border:0 }
+.pin-pair { display:grid; grid-template-columns:1fr 1fr; gap:1rem }
+.visitor-page .visitor-primary,.account-links .visitor-primary { background:#ee7566; color:#14213d; border:0; border-radius:2rem; font:650 1rem system-ui,sans-serif; padding:.85rem 1.4rem; text-decoration:none }
+.account-links .visitor-primary { padding:.6rem 1.1rem; font-size:.94rem }
+.visitor-primary:hover { filter:brightness(1.08) }
+.visitor-quiet { background:none; border:1px solid #788197; border-radius:2rem; padding:.55rem .95rem; color:inherit }
+.auth-switch a { color:#ffa995; text-decoration:underline; text-underline-offset:.2em }
+.visitor-error { color:#ffb6a8; margin:0 }
+.sample-nav { justify-content:flex-start; flex-wrap:wrap; gap:.5rem; margin:2rem 0 }
+.sample-nav a { color:var(--cream); border-radius:1.5rem; padding:.55rem 1rem; text-decoration:none }
+.sample-nav a[aria-current] { background:#414e68 }
+.sample-layout { display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,8vw,8rem); align-items:start; padding:5vh 0 }
+.sample-layout select { margin-top:.3rem }
+.sample-card progress,.sample-card input[type=range] { width:100%; accent-color:#f58271; margin:1rem 0 }
+.sample-card output { font:400 2rem Georgia,serif }
+.sample-checks { max-height:44vh; overflow:auto; padding:0 }
+.sample-checks li { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid var(--line) }
+.sample-card blockquote { border-left:2px solid #ef8575; margin:1.3rem 0; padding-left:1rem }
+@media(max-width:66rem) {
+ .home-header {grid-template-columns:1fr auto}
+ .home-header .account-links {grid-row:1;grid-column:2}
+ .home-header .home-switch {grid-column:1/-1;justify-self:center}
+}
+@media(max-width:48rem) {
+ .account-layout,.sample-layout {grid-template-columns:1fr}
+ .account-art {display:none}
+ .auth-form {padding:2vh 0}
+ .sample-nav {gap:.25rem}
+}
+@media(max-width:34rem) { .home-header .home-switch {justify-self:stretch} }
